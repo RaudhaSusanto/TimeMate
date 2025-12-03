@@ -1,20 +1,16 @@
-const express = require("express");
-const cors = require("cors");
-const usersRoute = require('./routes/users');
-const schedulesRoute = require('./routes/schedules');
-require("dotenv").config();
+import dotenv from "dotenv";
+dotenv.config();
+import express from "express";
+import { initWhatsApp } from "./whatsapp.js";
+import { initScheduler } from "./scheduler/scheduler.js";
 
 const app = express();
-app.use(cors());
 app.use(express.json());
-app.use('/users', usersRoute);
-app.use('/schedules', schedulesRoute);
 
-app.get("/", (req, res) => {
-    res.send("TimeMate API berjalan ✔️");
-});
+app.get("/", (req,res)=>res.json({message:"TimeMate API aktif 🚀"}));
+
+initWhatsApp();
+initScheduler();
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log("Server berjalan di port " + PORT);
-});
+app.listen(PORT, ()=>console.log(`Server berjalan di port ${PORT}`));

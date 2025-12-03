@@ -1,31 +1,39 @@
-const pool = require("./db");
+// src/db/init.js
+import db from "./index.js";
 
-async function createTables() {
-    try {
-        await pool.query(`
-            CREATE TABLE IF NOT EXISTS users (
-                id SERIAL PRIMARY KEY,
-                whatsapp_number VARCHAR(20) UNIQUE NOT NULL,
-                name VARCHAR(100)
-            );
-        `);
+async function initDB() {
+  try {
+    console.log("🚀 Membuat tabel database...");
 
-        await pool.query(`
-            CREATE TABLE IF NOT EXISTS schedules (
-                id SERIAL PRIMARY KEY,
-                user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-                title TEXT NOT NULL,
-                schedule_time TIMESTAMP NOT NULL,
-                created_at TIMESTAMP DEFAULT NOW()
-            );
-        `);
+    // USERS TABLE
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS users (
+        id TEXT PRIMARY KEY,
+        name TEXT,
+        created_at TIMESTAMP DEFAULT NOW()
+      );
+    `);
 
-        console.log("Tables created successfully ✔️");
-        process.exit();
-    } catch (error) {
-        console.error(error);
-        process.exit(1);
-    }
+    // SCHEDULES TABLE
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS schedules (
+        id SERIAL PRIMARY KEY,
+        user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
+        datetime TIMESTAMPTZ NOT NULL,
+        description TEXT NOT NULL,
+        reminded_30min BOOLEAN DEFAULT FALSE,
+        reminded_10min BOOLEAN DEFAULT FALSE,
+        reminded_on_time BOOLEAN DEFAULT FALSE,
+        created_at TIMESTAMP DEFAULT NOW()
+      );
+    `);
+
+    console.log("✅ Semua tabel berhasil dibuat!");
+    process.exit(0);
+  } catch (err) {
+    console.error("❌ Error membuat tabel:", err);
+    process.exit(1);
+  }
 }
 
-createTables();
+initDB();

@@ -1,0 +1,14 @@
+2025/12/04-01:34:05.446 42bc Reusing MANIFEST C:\Users\raudh\TimeMate-whatsapp-agent\TimeMate\.wwebjs_auth\session-timemate\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/MANIFEST-000001
+2025/12/04-01:34:05.448 42bc Recovering log #68
+2025/12/04-01:34:06.126 42bc Reusing old log C:\Users\raudh\TimeMate-whatsapp-agent\TimeMate\.wwebjs_auth\session-timemate\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/000068.log 
+2025/12/04-01:34:10.581 360c Manual compaction at level-0 from '\x00%\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00&\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/12/04-01:36:35.846 42bc Level-0 table #73: started
+2025/12/04-01:36:35.879 42bc Level-0 table #73: 1467559 bytes OK
+2025/12/04-01:36:35.880 42bc Delete type=0 #68
+2025/12/04-01:44:15.007 ae8 Compacting 1@1 + 1@2 files
+2025/12/04-01:44:15.108 ae8 Generated table #74@1: 55946 keys, 2215440 bytes
+2025/12/04-01:44:15.114 ae8 Generated table #75@1: 2175 keys, 40442 bytes
+2025/12/04-01:44:15.114 ae8 Compacted 1@1 + 1@2 files => 2255882 bytes
+2025/12/04-01:44:15.114 ae8 compacted to: files[ 0 0 2 0 0 0 0 ]
+2025/12/04-01:44:15.115 ae8 Delete type=2 #70
+2025/12/04-01:44:15.115 ae8 Delete type=2 #73

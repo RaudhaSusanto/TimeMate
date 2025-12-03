@@ -1,57 +1,112 @@
-import fetch from "node-fetch";
-import dotenv from "dotenv";
-dotenv.config();
+import axios from "axios";
+import chrono from "chrono-node";
 
-export async function runNLP(text) {
+/*
+    ======================================================
+    TIME MATE — LLM AGENT
+    ======================================================
+    Agent ini bertugas:
+    - Mengubah bahasa natural → intent
+    - Jika intent = ADD_SCHEDULE → parse tanggal dan waktu
+    - Jika intent = GET_SCHEDULES
+    - Jika intent = DELETE_SCHEDULE
+    - Jika intent = UNKNOWN
+*/
+
+// ------------------------------
+// Lokasi LLM — bisa diganti
+// ------------------------------
+const LLM_ENDPOINT = process.env.LLM_ENDPOINT || "http://localhost:11434/api/generate";
+
+export async function analyzeMessage(message) {
   try {
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: process.env.MODEL,
-        messages: [
-          {
-            role: "system",
-            content: `
-Kamu adalah NLP parser untuk aplikasi TimeMate.
+    // ------------------------------
+    // 1. DETEKSI INTENT SEDERHANA
+    // ------------------------------
+    const text = message.toLowerCase();
 
-Tugasmu:
-1. Pahami perintah user dalam bahasa Indonesia.
-2. Keluarkan JSON dengan format:
-{
-  "intent": "...",     // add_schedule, list_schedule, delete_schedule, unknown
-  "text": "...",       // hanya untuk add_schedule
-  "datetime": "...",   // format YYYY-MM-DD HH:MM
-  "delete_id": 0       // hanya untuk delete_schedule
-}
-
-Rules:
-- "lihat jadwal", "jadwal saya" → intent=list_schedule
-- "hapus jadwal 3", "hapus nomor 2" → intent=delete_schedule
-- Kalimat seperti "aku besok kelas jam 7 pagi" → intent=add_schedule
-- Jika tidak paham → intent=unknown
-            `
-          },
-          { role: "user", content: text }
-        ],
-      }),
-    });
-
-    const data = await response.json();
-
-    if (!data.choices) {
-      console.log("Error:", data);
-      return { intent: "unknown" };
+    if (text.includes("hapus") || text.includes("delete jadwal")) {
+      return {
+        intent: "DELETE",
+        raw: message,
+      };
     }
 
-    const parsed = data.choices[0].message.content;
+    if (
+      text.includes("lihat jadwal") ||
+      text.includes("jadwal aku") ||
+      text.includes("ada jadwal apa")
+    ) {
+      return {
+        intent: "SHOW",
+        raw: message,
+      };
+    }
 
-    return JSON.parse(parsed);
+    // -----------------------------------------------
+    // 2. DIANGGAP JADWAL → parse tanggal & waktu
+    // -----------------------------------------------
+    const parsed = chrono.parseDate(message);
+
+    if (parsed) {
+      return {
+        intent: "ADD",
+        raw: message,
+        datetime: parsed.toISOString(),
+      };
+    }
+
+    // -----------------------------------------------
+    // 3. Jika tidak jelas → gunakan LLM
+    // -----------------------------------------------
+    const llmResponse = await askLLM(message);
+
+    return llmResponse;
+  } catch (e) {
+    console.error("Agent error:", e);
+    return {
+      intent: "UNKNOWN",
+      raw: message,
+    };
+  }
+}
+
+// ------------------------------------------------------
+// FUNGSI MEMANGGIL LLM (Ollama / LMStudio / OpenAI / etc.)
+// ------------------------------------------------------
+async function askLLM(message) {
+  try {
+    const prompt = `
+Kamu adalah agen NLP yang hanya menjawab dalam JSON.
+Tugasmu: baca pesan pengguna dan tentukan apakah itu perintah jadwal.
+
+Format:
+{
+  "intent": "ADD | SHOW | DELETE | UNKNOWN",
+  "datetime": "ISO8601 atau null",
+  "description": "teks asli atau ringkasan"
+}
+
+Pesan pengguna: "${message}"
+`;
+
+    const res = await axios.post(LLM_ENDPOINT, {
+      model: "llama3", // bisa diganti
+      prompt,
+      stream: false,
+    });
+
+    let text = res.data.response || res.data.text || "{}";
+    try {
+      return JSON.parse(text);
+    } catch {
+      return { intent: "UNKNOWN", raw: message };
+    }
   } catch (err) {
-    console.error("Agent NLP Error:", err);
-    return { intent: "unknown" };
+    console.error("LLM offline, fallback:", err.message);
+    return {
+      intent: "UNKNOWN",
+      raw: message,
+    };
   }
 }

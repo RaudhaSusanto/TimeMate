@@ -1,0 +1,6 @@
+2025/12/04-01:29:56.004 4258 Reusing MANIFEST C:\Users\raudh\TimeMate-whatsapp-agent\TimeMate\.wwebjs_auth\session-timemate\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/MANIFEST-000001
+2025/12/04-01:29:56.005 4258 Recovering log #68
+2025/12/04-01:29:56.075 4258 Reusing old log C:\Users\raudh\TimeMate-whatsapp-agent\TimeMate\.wwebjs_auth\session-timemate\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/000068.log 
+2025/12/04-01:29:56.075 4258 Delete type=2 #66
+2025/12/04-01:29:56.075 4258 Delete type=2 #69
+2025/12/04-01:29:57.769 6638 Manual compaction at level-0 from '\x00$\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00%\x00\x00\x00' @ 0 : 0; will stop at (end)
